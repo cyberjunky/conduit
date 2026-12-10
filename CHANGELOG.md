@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to Conduit are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-10
+
+### Added
+
+- First release: a Windows 11 client for the installed OpenVPN 2.6+, built with WinUI 3 on .NET 11.
+- Connections page with a card per profile: status, live download and upload rate, connect and disconnect, and the connection log in a small console while connecting.
+- Profile page with connected time, traffic, peak rates, VPN address and server, a two-minute throughput chart and the log.
+- Statistics: traffic per day (7, 30 or 90 days), time connected, share per profile and recent sessions.
+- Notification-area icon that shows the state, with connect and disconnect for every profile.
+- Sign-in prompts for username and password, private-key passphrase, static and dynamic challenges and web (SSO) sign-in. Passwords are saved in Windows Credential Manager only when you choose *Remember*.
+- Installs OpenVPN when it is missing (with winget, the official package, without the classic GUI).
+- Import profiles by file picker or drag and drop, connect at start, start at sign-in and notifications.
+- Signed MSIX package for x64 and ARM64.

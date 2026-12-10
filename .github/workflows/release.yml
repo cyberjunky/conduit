@@ -1,0 +1,66 @@
+﻿name: Release
+
+# Push a tag that matches <Version> in Directory.Build.props, e.g.  git tag v1.1.1 && git push origin v1.1.1
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Check the version
+        id: version
+        shell: powershell
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match <Version>$version</Version> in Directory.Build.props." }
+          $notes = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)").Groups[1].Value.Trim()
+          if (-not $notes) { throw "CHANGELOG.md has no section for $version." }
+          Set-Content -Path "$env:RUNNER_TEMP\notes.md" -Value $notes -Encoding utf8
+          [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "version=$version`n")
+
+      - name: Import the signing certificate
+        shell: powershell
+        env:
+          SIGNING_PFX: ${{ secrets.SIGNING_PFX }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if (-not $env:SIGNING_PFX) { throw 'The SIGNING_PFX secret is not set.' }
+          $file = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+          [IO.File]::WriteAllBytes($file, [Convert]::FromBase64String($env:SIGNING_PFX))
+          $password = ConvertTo-SecureString $env:SIGNING_PASSWORD -AsPlainText -Force
+          Import-PfxCertificate -FilePath $file -CertStoreLocation Cert:\CurrentUser\My -Password $password | Out-Null
+          Remove-Item $file
+
+      - name: Build and test
+        shell: powershell
+        run: ./publish.ps1 -Runtime all
+
+      - name: Package
+        shell: powershell
+        run: |
+          ./msix.ps1 -Runtime win-x64
+          ./msix.ps1 -Runtime win-arm64
+
+      - name: Publish the release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @(Get-ChildItem artifacts -Filter "Conduit-${{ steps.version.outputs.version }}-*.msix").FullName + (Resolve-Path artifacts/Conduit.cer).Path
+          gh release create $env:GITHUB_REF_NAME $files --title "Conduit ${{ steps.version.outputs.version }}" --notes-file "$env:RUNNER_TEMP\notes.md"
+
+      - name: Remove the signing certificate
+        if: always()
+        shell: powershell
+        run: Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq 'CN=Conduit self-signed' | ForEach-Object { Remove-Item -Path "Cert:\CurrentUser\My\$($_.Thumbprint)" -DeleteKey }

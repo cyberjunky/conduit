@@ -1,0 +1,108 @@
+<Page x:Class="Conduit.App.Views.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer>
+    <Grid>
+      <StackPanel Padding="{StaticResource PagePadding}" MaxWidth="{StaticResource ContentMaxWidth}">
+        <TextBlock Text="Settings" Style="{StaticResource PageHeaderStyle}" />
+
+        <TextBlock Text="Startup and notification area" Style="{StaticResource SectionHeaderStyle}" />
+        <Border Style="{StaticResource CardStyle}">
+          <StackPanel Spacing="12">
+            <ToggleSwitch x:Name="StartupSwitch" Header="Start Conduit in the notification area when I sign in" Toggled="OnStartupToggled" />
+            <ToggleSwitch x:Name="TraySwitch" Header="Keep running in the notification area when the window is closed" Toggled="OnSettingChanged" />
+            <TextBlock Style="{StaticResource SecondaryTextStyle}"
+                       Text="Profiles marked “Connect when Conduit starts” (in their ⋯ menu) connect automatically. When Conduit exits, all connections are closed." />
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="Notifications" Style="{StaticResource SectionHeaderStyle}" />
+        <Border Style="{StaticResource CardStyle}">
+          <ToggleSwitch x:Name="NotifySwitch" Header="Notify me when a connection is made, closed or fails" Toggled="OnSettingChanged" />
+        </Border>
+
+        <TextBlock Text="OpenVPN" Style="{StaticResource SectionHeaderStyle}" />
+        <Border Style="{StaticResource CardStyle}">
+          <Grid ColumnSpacing="16" RowSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <FontIcon x:Name="EngineGlyph" FontSize="20" VerticalAlignment="Top" Margin="0,2,0,0" />
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock x:Name="EngineTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              <TextBlock x:Name="EngineText" Style="{StaticResource SecondaryTextStyle}" IsTextSelectionEnabled="True" />
+            </StackPanel>
+            <FontIcon x:Name="ServiceGlyph" Grid.Row="1" FontSize="20" VerticalAlignment="Top" Margin="0,2,0,0" />
+            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+              <TextBlock x:Name="ServiceTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              <TextBlock Style="{StaticResource SecondaryTextStyle}"
+                         Text="Runs openvpn.exe for you and sets up routes and DNS, so Conduit never needs administrator rights." />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="16">
+              <HyperlinkButton Content="Profiles folder" Click="OnOpenConfigFolder" Padding="0" />
+              <HyperlinkButton Content="Logs folder" Click="OnOpenLogFolder" Padding="0" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <TextBlock Text="Saved passwords" Style="{StaticResource SectionHeaderStyle}" />
+        <Border Style="{StaticResource CardStyle}">
+          <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center"
+                       Text="Passwords you chose to remember are kept in Windows Credential Manager, for your account on this computer only. One-time codes are never saved." />
+            <Button Grid.Column="1" Content="Remove all" Click="OnClearPasswords" />
+          </Grid>
+        </Border>
+
+        <TextBlock Text="About" Style="{StaticResource SectionHeaderStyle}" />
+        <Border Style="{StaticResource CardStyle}">
+          <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Image Source="ms-appx:///Assets/AppIcon.png" Width="48" Height="48" VerticalAlignment="Top" />
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="Conduit" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              <TextBlock x:Name="VersionText" Style="{StaticResource SecondaryTextStyle}" IsTextSelectionEnabled="True" />
+              <TextBlock Style="{StaticResource SecondaryTextStyle}"
+                         Text="A Windows 11 client for OpenVPN. It drives the installed OpenVPN through its management interface; the tunnel itself is OpenVPN's. Not affiliated with OpenVPN Inc." />
+              <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Copyright © 2026 cyberjunky · MIT License" Margin="0,8,0,0" />
+              <StackPanel Orientation="Horizontal" Spacing="16">
+                <HyperlinkButton Content="License" Click="OnShowLicense" Padding="0" />
+                <HyperlinkButton Content="Source code" NavigateUri="https://github.com/cyberjunky/conduit" Padding="0" />
+                <HyperlinkButton Content="Report an issue" NavigateUri="https://github.com/cyberjunky/conduit/issues" Padding="0" />
+              </StackPanel>
+              <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Margin="0,8,0,0"
+                         Text="Conduit is free and open source. If it keeps you connected, consider supporting its development:" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Click="OnDonatePayPal">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xEB51;" FontSize="14" />
+                    <TextBlock Text="Donate via PayPal" />
+                  </StackPanel>
+                </Button>
+                <Button Click="OnSponsorGitHub">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE734;" FontSize="14" />
+                    <TextBlock Text="Sponsor on GitHub" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</Page>
