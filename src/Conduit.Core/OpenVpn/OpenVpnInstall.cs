@@ -14,8 +14,9 @@ public sealed record OpenVpnInstall(string ExePath, string GlobalConfigDir, stri
     public const string InteractiveServiceName = "OpenVPNServiceInteractive";
 
     /// <summary>Per-user profiles and logs, in the same place the classic OpenVPN GUI uses, so existing profiles just appear.</summary>
-    public static string UserConfigDir { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "OpenVPN", "config");
-    public static string UserLogDir { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "OpenVPN", "log");
+    /// <remarks>Settable only for the demo mode of Debug builds, which uses a folder of its own.</remarks>
+    public static string UserConfigDir { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "OpenVPN", "config");
+    public static string UserLogDir { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "OpenVPN", "log");
 
     public bool IsInstalled => File.Exists(ExePath);
 

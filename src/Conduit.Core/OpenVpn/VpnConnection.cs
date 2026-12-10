@@ -152,7 +152,8 @@ public sealed class VpnConnection(Profile profile, OpenVpnInstall install, IConn
 
         if (_mgmt is null)
         {
-            _cts?.Cancel();
+            if (_cts is null) Finish(null);   // nothing was started (demo mode)
+            else _cts.Cancel();
             return;
         }
         var service = _service;
@@ -409,6 +410,45 @@ public sealed class VpnConnection(Profile profile, OpenVpnInstall install, IConn
         var done = await Task.WhenAny(exited, Task.Delay(3000));
         return done == exited ? await exited : null;
     }
+
+#if DEBUG
+    /// <summary>
+    /// Demo mode (screenshots, Debug builds only): shows a made-up state without starting anything. Connected when
+    /// <paramref name="since"/> is given, otherwise connecting (<paramref name="detail"/> is OpenVPN's state name).
+    /// </summary>
+    public void ShowDemo(string detail, IEnumerable<string> log, DateTimeOffset? since = null, string localIp = "",
+        string remoteIp = "", string remotePort = "", IEnumerable<RateSample>? samples = null, long sessionIn = 0, long sessionOut = 0)
+    {
+        Reset();
+        foreach (string line in log) AddLog(line);
+        Status = since is null ? ConnectionStatus.Connecting : ConnectionStatus.Connected;
+        Detail = detail;
+        ConnectedSince = SessionStart = since;
+        LocalIp = localIp;
+        RemoteIp = remoteIp;
+        RemotePort = remotePort;
+        SessionIn = sessionIn;
+        SessionOut = sessionOut;
+        foreach (var s in samples ?? []) AddDemoSample(s, count: false);
+        Changed?.Invoke(this);
+        StatsUpdated?.Invoke(this);
+    }
+
+    /// <summary>Demo mode: one more second of made-up traffic.</summary>
+    public void AddDemoSample(RateSample s, bool count = true)
+    {
+        if (count)
+        {
+            SessionIn += (long)s.InPerSecond;
+            SessionOut += (long)s.OutPerSecond;
+        }
+        PeakIn = Math.Max(PeakIn, s.InPerSecond);
+        PeakOut = Math.Max(PeakOut, s.OutPerSecond);
+        _samples.Enqueue(s);
+        while (_samples.Count > MaxSamples) _samples.Dequeue();
+        if (count) StatsUpdated?.Invoke(this);
+    }
+#endif
 
     private void AddLog(string line)
     {

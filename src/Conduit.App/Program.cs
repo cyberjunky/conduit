@@ -18,8 +18,19 @@ public static class Program
         StartInTray = args.Contains("--tray", StringComparer.OrdinalIgnoreCase)
                       || AppInstance.GetCurrent().GetActivatedEventArgs().Kind == ExtendedActivationKind.StartupTask;
 
+        string key = "Conduit.App";
+#if DEBUG
+        // Demo mode for the README screenshots: made-up data in a folder of its own, next to a running Conduit.
+        int demo = Array.FindIndex(args, a => a.Equals("--demo", StringComparison.OrdinalIgnoreCase));
+        if (demo >= 0 && demo + 1 < args.Length)
+        {
+            Demo.Prepare(args[demo + 1]);
+            key = "Conduit.App.Demo";
+        }
+#endif
+
         // One instance per user: a second start brings the running one to the front (and hands over a file to import).
-        var instance = AppInstance.FindOrRegisterForKey("Conduit.App");
+        var instance = AppInstance.FindOrRegisterForKey(key);
         if (!instance.IsCurrent)
         {
             var activation = AppInstance.GetCurrent().GetActivatedEventArgs();

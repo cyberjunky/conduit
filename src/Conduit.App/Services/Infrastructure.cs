@@ -116,9 +116,17 @@ public static class StartupRegistration
     private const string Name = "Conduit";
 
     private static string Command => $"\"{Environment.ProcessPath}\" --tray";
+#if DEBUG
+    private static readonly bool DebugBuild = true;
+#else
+    private static readonly bool DebugBuild = false;
+#endif
 
     public static async Task<bool> IsEnabledAsync()
     {
+#if DEBUG
+        if (Demo.Folder is not null) return true;   // demo: a picture of the setting, not the real one
+#endif
         if (Packaging.IsPackaged)
         {
             var task = await Windows.ApplicationModel.StartupTask.GetAsync(TaskId);
@@ -131,6 +139,9 @@ public static class StartupRegistration
     /// <summary>Returns why it could not be changed, or null when it was.</summary>
     public static async Task<string?> SetAsync(bool enabled)
     {
+#if DEBUG
+        if (Demo.Folder is not null) return null;
+#endif
         if (Packaging.IsPackaged)
         {
             var task = await Windows.ApplicationModel.StartupTask.GetAsync(TaskId);
@@ -153,9 +164,11 @@ public static class StartupRegistration
     }
 
     /// <summary>From a plain folder the exe may have moved: keep the Run entry pointing at this one.</summary>
+    /// <summary>Keeps an existing Run entry pointing at this exe (after the app folder moved). Release builds only:
+    /// a Debug build or the demo must never take over the sign-in entry.</summary>
     public static void Refresh()
     {
-        if (Packaging.IsPackaged) return;
+        if (DebugBuild || Packaging.IsPackaged) return;
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
@@ -182,6 +195,9 @@ public static class Notifications
     public static void Show(string title, string message)
     {
         if (!_registered) return;
+#if DEBUG
+        if (Demo.Folder is not null) return;   // made-up connections: no toasts
+#endif
         try { AppNotificationManager.Default.Show(new AppNotificationBuilder().AddText(title).AddText(message).BuildNotification()); }
         catch (Exception) { }
     }

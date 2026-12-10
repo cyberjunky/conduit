@@ -20,6 +20,18 @@ It replaces the classic *OpenVPN GUI* and uses the same profiles, with:
 - **Sign-in prompts** for username and password, private-key passphrase, static and dynamic (CRV1) challenges, CR_TEXT and web (SSO) sign-in.
 - **Import** by file picker or drag and drop, **start at sign-in**, and **notifications** when a connection comes up or drops.
 
+## Screenshots
+
+![Connections: every profile with its status and live rates, and the log of a profile that is connecting](docs/screenshots/connections.png)
+
+| Profile | Statistics |
+|---|---|
+| ![Profile: connected time, traffic, peak rates, a live throughput chart and the log](docs/screenshots/profile.png) | ![Statistics: traffic per day, time connected and the share of each profile](docs/screenshots/statistics.png) |
+
+| Settings |
+|---|
+| ![Settings: startup, notification area, notifications and the installed OpenVPN](docs/screenshots/settings.png) |
+
 ## Prerequisites
 
 | | |
@@ -109,6 +121,14 @@ dotnet test --project tests\Conduit.Core.Tests -p:Platform=x64
 ```
 
 `msix.ps1` needs no Windows SDK: `makeappx` and `signtool` come from the `Microsoft.Windows.SDK.BuildTools` NuGet package that the build already downloads. The first run creates a self-signed code-signing certificate (*CN=Conduit self-signed*, valid for 5 years) in *Current User → Personal* and reuses it afterwards, so new packages can update installed ones. Its public part is saved as `artifacts\Conduit.cer`. Increase `<Version>` in `Directory.Build.props` for each release you hand out.
+
+### Making the screenshots
+
+The screenshots come from a Debug build in demo mode. It shows made-up profiles, history and a live-looking connection from a folder of its own, and never starts OpenVPN or touches your profiles, settings or history:
+
+```powershell
+.\src\Conduit.App\bin\x64\Debug\net11.0-windows10.0.26100.0\win-x64\Conduit.exe --demo $env:TEMP\conduit-demo
+```
 
 ### Releases
 

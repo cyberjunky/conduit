@@ -61,6 +61,13 @@ public partial class App : Application
         });
 
         if (!Program.StartInTray) ShowMainWindow();
+#if DEBUG
+        if (Demo.Folder is not null)
+        {
+            Demo.Start(Connections, dispatcher);
+            return;
+        }
+#endif
         _ = ImportFromArgumentsAsync(string.Join(' ', Environment.GetCommandLineArgs().Skip(1).Select(a => $"\"{a}\"")));
         _ = Connections.ConnectAutoStartProfilesAsync();
     }
