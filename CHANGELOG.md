@@ -2,6 +2,12 @@
 
 All notable changes to Conduit are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-15
+
+### Fixed
+
+- The window sometimes did not close with the X. A click on the notification area icon could create two windows, and the X then closed the hidden one.
+
 ## [1.0.0] - 2026-12-10
 
 ### Added

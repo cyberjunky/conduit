@@ -24,7 +24,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('win-x64', 'win-arm64')]
+    [ValidateSet('win-x64', 'win-arm64', 'all')]
     [string]$Runtime = 'win-x64',
     [switch]$Publish,
     [switch]$Install,
@@ -34,6 +34,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+
+if ($Runtime -eq 'all') {
+    if ($Install) { throw 'Choose one -Runtime to install.' }
+    foreach ($rid in 'win-x64', 'win-arm64') { & $PSCommandPath -Runtime $rid -Publish:$Publish -Publisher $Publisher }
+    return
+}
 
 $root = $PSScriptRoot
 $artifacts = Join-Path $root 'artifacts'

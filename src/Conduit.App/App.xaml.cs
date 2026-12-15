@@ -9,7 +9,7 @@ namespace Conduit.App;
 public partial class App : Application
 {
     private TrayIcon? _tray;
-    private bool _exiting, _shownOnce;
+    private bool _exiting, _shownOnce, _creatingWindow;
 
     public App()
     {
@@ -87,15 +87,21 @@ public partial class App : Application
     {
         if (MainWindow is null)
         {
-            MainWindow = new MainWindow();
-            MainWindow.Closed += (_, e) =>
+            // Windows can deliver another click on the tray icon while the window is being created, which would create a second one.
+            if (_creatingWindow) return;
+            _creatingWindow = true;
+            MainWindow window;
+            try { window = new MainWindow(); }
+            finally { _creatingWindow = false; }
+            MainWindow = window;
+            window.Closed += (_, e) =>
             {
-                MainWindow.SavePlacement();
+                window.SavePlacement();
                 if (!_exiting && Connections.Settings.CloseToTray)
                 {
                     // Closing the window keeps the app (and its connections) in the notification area.
                     e.Handled = true;
-                    MainWindow.AppWindow.Hide();
+                    window.AppWindow.Hide();
                     return;
                 }
                 if (!_exiting)
