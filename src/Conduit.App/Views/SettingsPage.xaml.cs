@@ -23,7 +23,9 @@ public sealed partial class SettingsPage : Page
         catch (Exception) { StartupSwitch.IsEnabled = false; }
         TraySwitch.IsOn = Connections.Settings.CloseToTray;
         NotifySwitch.IsOn = Connections.Settings.Notifications;
-        VersionText.Text = $"Version {typeof(App).Assembly.GetName().Version?.ToString(3)}";
+        UpdatesSwitch.IsOn = Connections.Settings.CheckForUpdates;
+        ShowLastCheck();
+        VersionText.Text = $"Version {Updater.Current}";
         _loading = false;
 
         var install = OpenVpnInstall.Detect();
@@ -66,7 +68,25 @@ public sealed partial class SettingsPage : Page
         if (_loading) return;
         Connections.Settings.CloseToTray = TraySwitch.IsOn;
         Connections.Settings.Notifications = NotifySwitch.IsOn;
+        bool checkNow = UpdatesSwitch.IsOn && !Connections.Settings.CheckForUpdates;
+        Connections.Settings.CheckForUpdates = UpdatesSwitch.IsOn;
         Connections.SaveSettings();
+        if (checkNow) _ = App.Current.Updates.CheckIfDueAsync();
+    }
+
+    private void ShowLastCheck() => UpdatesText.Text = App.Current.Updates.LastCheck is { } last ? $"Last check: {last:g}" : "Not checked yet";
+
+    private async void OnCheckUpdates(object sender, RoutedEventArgs e)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        UpdatesBusy.IsActive = true;
+        try { await App.Current.Updates.CheckAndShowAsync(); }
+        finally
+        {
+            CheckUpdatesButton.IsEnabled = true;
+            UpdatesBusy.IsActive = false;
+            ShowLastCheck();
+        }
     }
 
     private async void OnClearPasswords(object sender, RoutedEventArgs e)
@@ -78,6 +98,7 @@ public sealed partial class SettingsPage : Page
 
     private void OnOpenConfigFolder(object sender, RoutedEventArgs e) => Shell.OpenFolder(OpenVpnInstall.UserConfigDir);
     private void OnOpenLogFolder(object sender, RoutedEventArgs e) => Shell.OpenFolder(OpenVpnInstall.UserLogDir);
+    private async void OnShowReleaseNotes(object sender, RoutedEventArgs e) => await Updater.ShowReleaseNotesAsync();
     private void OnShowLicense(object sender, RoutedEventArgs e) => Shell.Open(Path.Combine(AppContext.BaseDirectory, "LICENSE.txt"));
     private void OnDonatePayPal(object sender, RoutedEventArgs e) => Shell.Open(Links.PayPal);
     private void OnSponsorGitHub(object sender, RoutedEventArgs e) => Shell.Open(Links.GitHubSponsors);

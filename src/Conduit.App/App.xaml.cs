@@ -32,6 +32,7 @@ public partial class App : Application
     public static new App Current => (App)Application.Current;
     public MainWindow? MainWindow { get; private set; }
     public ConnectionManager Connections { get; private set; } = null!;
+    public Updater Updates { get; private set; } = null!;
     public static string IconPath => Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
@@ -40,6 +41,7 @@ public partial class App : Application
         Connections = new ConnectionManager(dispatcher);
         Notifications.Initialize();
         StartupRegistration.Refresh();
+        Updates = new Updater(this);
 
         _tray = new TrayIcon
         {
@@ -122,6 +124,7 @@ public partial class App : Application
         }
         MainWindow.BringToFront();
         if (wasHidden) MainWindow.ScheduleDonatePrompt();   // each time the window opens
+        _ = Updates.ShowWhatsNewOnceAsync();
     }
 
     /// <summary>Closes every connection first: a VPN must not keep running without the app that shows it.</summary>

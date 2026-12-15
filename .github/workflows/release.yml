@@ -22,11 +22,12 @@ jobs:
         id: version
         shell: powershell
         run: |
-          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
           if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match <Version>$version</Version> in Directory.Build.props." }
-          $notes = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)").Groups[1].Value.Trim()
+          $notes = [regex]::Match((Get-Content CHANGELOG.md -Raw -Encoding utf8), "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)").Groups[1].Value.Trim()
           if (-not $notes) { throw "CHANGELOG.md has no section for $version." }
-          Set-Content -Path "$env:RUNNER_TEMP\notes.md" -Value $notes -Encoding utf8
+          $install = "### Install or update`n`nDownload **ConduitSetup.exe** below and open it. If Windows shows *Windows protected your PC*, click **More info** and then **Run anyway**: Conduit is signed with its own certificate, which Windows does not know. You do not need the other files.`n`n"
+          [IO.File]::WriteAllText("$env:RUNNER_TEMP\notes.md", $install + $notes)
           [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "version=$version`n")
 
       - name: Import the signing certificate
@@ -38,9 +39,11 @@ jobs:
           if (-not $env:SIGNING_PFX) { throw 'The SIGNING_PFX secret is not set.' }
           $file = Join-Path $env:RUNNER_TEMP 'signing.pfx'
           [IO.File]::WriteAllBytes($file, [Convert]::FromBase64String($env:SIGNING_PFX))
-          $password = ConvertTo-SecureString $env:SIGNING_PASSWORD -AsPlainText -Force
-          Import-PfxCertificate -FilePath $file -CertStoreLocation Cert:\CurrentUser\My -Password $password | Out-Null
+          $password = ConvertTo-SecureString $env:SIGNING_PASSWORD.Trim() -AsPlainText -Force
+          $cert = Import-PfxCertificate -FilePath $file -CertStoreLocation Cert:\CurrentUser\My -Password $password
           Remove-Item $file
+          $expected = ([xml](Get-Content Directory.Build.props)).SelectSingleNode("//SigningThumbprint").InnerText
+          if ($cert.Thumbprint -ne $expected) { throw "The signing certificate is not the one in Directory.Build.props, so Setup would refuse the release." }
 
       - name: Build and test
         shell: powershell
@@ -55,8 +58,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $files = @(Get-ChildItem artifacts -Filter "Conduit-${{ steps.version.outputs.version }}-*.msix").FullName + (Resolve-Path artifacts/Conduit.cer).Path
+          $files = @('artifacts/ConduitSetup.exe') + @(Get-ChildItem artifacts -Filter "Conduit-${{ steps.version.outputs.version }}-*.msix").FullName + 'artifacts/Conduit.cer'
           gh release create $env:GITHUB_REF_NAME $files --title "Conduit ${{ steps.version.outputs.version }}" --notes-file "$env:RUNNER_TEMP\notes.md"
+          if ($LASTEXITCODE -ne 0) { throw 'The release could not be published.' }
 
       - name: Remove the signing certificate
         if: always()

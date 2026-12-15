@@ -42,6 +42,9 @@ Only the latest release receives security fixes. Please update before reporting.
   deleted from Conduit.
 - **Sign-in links** sent by a server (web/SSO authentication) are opened in the default browser only when they are
   `http` or `https` URLs.
+- **Updates**: the check asks GitHub for the latest release, only when you click it or switched on the daily check. The
+  downloaded Setup is started only when its signature is intact and made with Conduit's release certificate. Setup runs
+  as administrator, checks the package the same way, and adds that certificate to *Local Computer → Trusted People*.
 - **When Conduit exits, every connection it started is closed.** If `openvpn.exe` does not stop within 10 seconds
   it is ended (the Interactive Service gives the user that right) and the service undoes its network changes.
 

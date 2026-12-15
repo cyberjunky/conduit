@@ -17,7 +17,7 @@ public sealed unsafe class TrayIcon : IDisposable
 
     private readonly string _className = "ConduitTrayWindow_" + Environment.ProcessId;
     private readonly nint _hwnd;
-    private readonly uint _taskbarCreated;
+    private readonly uint _taskbarCreated, _exit;
     private readonly Dictionary<IconState, nint> _icons = [];
     private readonly Guid _id = new("3F1B8E52-6C2D-4A7E-9B41-0D5E7C2A9F13");
     private IconState _state = IconState.Disconnected;
@@ -48,6 +48,7 @@ public sealed unsafe class TrayIcon : IDisposable
         _hwnd = CreateWindowEx(0, _className, "", 0, 0, 0, 0, 0, HWND_MESSAGE, 0, instance, 0);
         Instances[_hwnd] = this;
         _taskbarCreated = RegisterWindowMessage("TaskbarCreated");
+        _exit = RegisterWindowMessage("ConduitExit");   // sent by Setup before it installs an update
         Add();
     }
 
@@ -125,6 +126,11 @@ public sealed unsafe class TrayIcon : IDisposable
                     ShowMenu();
                     break;
             }
+            return 0;
+        }
+        if (msg == _exit && _exit != 0)
+        {
+            ExitRequested?.Invoke();
             return 0;
         }
         if (msg == _taskbarCreated && _taskbarCreated != 0)

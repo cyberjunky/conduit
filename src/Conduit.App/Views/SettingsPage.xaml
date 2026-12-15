@@ -64,6 +64,20 @@
           </Grid>
         </Border>
 
+        <TextBlock Text="Updates" Style="{StaticResource SectionHeaderStyle}" />
+        <Border Style="{StaticResource CardStyle}">
+          <StackPanel Spacing="12">
+            <ToggleSwitch x:Name="UpdatesSwitch" Header="Check for updates every day" Toggled="OnSettingChanged" />
+            <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="0,-6,0,0"
+                       Text="Asks GitHub for the latest version while Conduit runs, and tells you when there is one. Nothing is installed without asking." />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Button x:Name="CheckUpdatesButton" Content="Check for updates" Click="OnCheckUpdates" />
+              <TextBlock x:Name="UpdatesText" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center" />
+              <ProgressRing x:Name="UpdatesBusy" IsActive="False" Width="20" Height="20" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
         <TextBlock Text="About" Style="{StaticResource SectionHeaderStyle}" />
         <Border Style="{StaticResource CardStyle}">
           <Grid ColumnSpacing="16">
@@ -79,6 +93,7 @@
                          Text="A Windows 11 client for OpenVPN. It drives the installed OpenVPN through its management interface; the tunnel itself is OpenVPN's. Not affiliated with OpenVPN Inc." />
               <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Copyright © 2026 cyberjunky · MIT License" Margin="0,8,0,0" />
               <StackPanel Orientation="Horizontal" Spacing="16">
+                <HyperlinkButton Content="Release notes" Click="OnShowReleaseNotes" Padding="0" />
                 <HyperlinkButton Content="License" Click="OnShowLicense" Padding="0" />
                 <HyperlinkButton Content="Source code" NavigateUri="https://github.com/cyberjunky/conduit" Padding="0" />
                 <HyperlinkButton Content="Report an issue" NavigateUri="https://github.com/cyberjunky/conduit/issues" Padding="0" />

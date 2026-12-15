@@ -33,6 +33,8 @@ public sealed class Settings
 {
     public bool CloseToTray { get; set; } = true;
     public bool Notifications { get; set; } = true;
+    /// <summary>Ask GitHub for a new version every day. Off until the user switches it on.</summary>
+    public bool CheckForUpdates { get; set; }
     /// <summary>Profile ids (config paths) to connect when the app starts.</summary>
     public List<string> AutoConnect { get; set; } = [];
 

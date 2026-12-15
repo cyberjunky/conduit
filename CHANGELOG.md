@@ -2,6 +2,14 @@
 
 All notable changes to Conduit are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- ConduitSetup.exe installs or updates Conduit in one go: it downloads the version for your computer, checks its signature and trusts the certificate.
+- *Settings → Updates*: *Check for updates* shows what is new and starts Setup. With *Check for updates every day* (off by default) Conduit tells you about a new version. Nothing is installed without asking.
+- *Settings → About → Release notes*. After an update, Conduit shows once what changed.
+
 ## [1.0.1] - 2026-12-15
 
 ### Fixed

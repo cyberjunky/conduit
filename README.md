@@ -38,7 +38,7 @@ It replaces the classic *OpenVPN GUI* and uses the same profiles, with:
 |---|---|
 | Windows | Windows 10 version 2004 (build 19041) or later, or Windows 11; x64 or ARM64 |
 | OpenVPN | OpenVPN 2.6 or later with the **Interactive Service** (the default). If it is missing, Conduit installs it for you (see below). |
-| Rights | Administrator rights only once, to trust the package certificate. The app itself runs without them. |
+| Rights | Administrator rights only once, to install or update. The app itself runs without them. |
 
 Nothing else needs to be installed: the .NET runtime and Windows App SDK are included.
 
@@ -48,20 +48,15 @@ Conduit does not contain a VPN. It uses the installed OpenVPN: `openvpn.exe`, th
 
 ## Installation
 
-Conduit is installed as an MSIX package, so it shows up in *Start* and *Settings → Apps* like any other app.
+Download **ConduitSetup.exe** from the [latest release](https://github.com/cyberjunky/conduit/releases/latest) and open it. If Windows shows *Windows protected your PC*, click **More info** and then **Run anyway**: Conduit is signed with its own certificate, which Windows does not know.
 
-The package is signed with a self-signed certificate, so each computer must trust that certificate once. From an **administrator** PowerShell, in the folder with `Conduit.cer` and the `.msix` (from the [releases](https://github.com/cyberjunky/conduit/releases), or [build it yourself](#building-from-source)):
+Setup asks for administrator rights, downloads the version for your computer (x64 or ARM64), checks its signature, trusts the certificate and installs the package. Conduit then shows up in *Start* and *Settings → Apps* like any other app. Run Setup from an account that is an administrator: Windows installs the app for the account that confirms the prompt.
 
-```powershell
-Import-Certificate -FilePath .\Conduit.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
-Add-AppxPackage -Path .\Conduit-<version>-win-x64.msix
-```
-
-Trusting the certificate allows only packages signed with its key; see [SECURITY.md](SECURITY.md). On the computer you build on, `.\msix.ps1 -Install` does both.
+For scripts, `ConduitSetup.exe /quiet` installs or updates without a window. Trusting the certificate allows only packages signed with its key; see [SECURITY.md](SECURITY.md).
 
 **OpenVPN itself.** If OpenVPN is not installed yet, Conduit shows **Install OpenVPN** on the *Connections* page (and offers it when you connect). That runs [winget](https://learn.microsoft.com/windows/package-manager/winget/) to install the official OpenVPN from openvpn.net, checked against the hash in the winget repository, with one UAC prompt. Only what Conduit uses is installed: `openvpn.exe`, the Interactive Service and the drivers; the classic OpenVPN GUI, the auto-start service, documentation and samples are left out. Without winget, install OpenVPN from [openvpn.net](https://openvpn.net/community-downloads/); the *OpenVPN GUI* component is not needed.
 
-**Updating:** install a newer package the same way. Profiles, settings and history are kept.
+**Updating:** use *Settings → Updates → Check for updates*, or open Setup again. With *Check for updates every day* (off by default) Conduit tells you about a new version. It never installs anything by itself. Setup closes Conduit, and its connections, before it installs; profiles, settings and history are kept.
 
 ## Usage
 
@@ -89,6 +84,7 @@ Closing the window keeps Conduit in the notification area (switch this off in *S
 - **Saved passwords** only when you tick *Remember*, in Windows Credential Manager (your account, this computer). A saved password that is refused is deleted. One-time codes and challenge responses are never saved.
 - **Import** copies a profile and the key files it names into its own folder. Paths that leave that folder (`..`, absolute paths) are not followed. Deleting a profile moves it to the Recycle Bin.
 - Sign-in links from the server are opened only if they are `http` or `https`.
+- **Updates** come from this repository's GitHub releases. Setup is started, and a package installed, only when it is signed with Conduit's release certificate. The check sends nothing about your computer.
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
@@ -139,7 +135,7 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The release workflow builds and tests both architectures, signs the packages with the certificate in the `SIGNING_PFX` / `SIGNING_PASSWORD` secrets, and attaches the `.msix` files and `Conduit.cer` to a GitHub release, with that version's changelog section as notes.
+The release workflow builds and tests both architectures, signs the packages with the certificate in the `SIGNING_PFX` / `SIGNING_PASSWORD` secrets, and attaches `ConduitSetup.exe`, the `.msix` files and `Conduit.cer` to a GitHub release, with that version's changelog section as notes.
 
 ### Project layout
 
@@ -147,6 +143,7 @@ The release workflow builds and tests both architectures, signs the packages wit
 |---|---|
 | `src/Conduit.Core` | The OpenVPN side: Interactive Service pipe, management protocol, profiles, history, settings, saved credentials. No UI. |
 | `src/Conduit.App` | WinUI 3 app: connections, profile page, statistics, settings, notification-area icon |
+| `src/Conduit.Setup` | `ConduitSetup.exe`: downloads, checks and installs the latest release. Built by `msix.ps1 -Setup`. |
 | `tests/Conduit.Core.Tests` | Unit tests for the protocol and the logic |
 
 ## Support This Project

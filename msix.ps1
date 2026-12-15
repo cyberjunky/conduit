@@ -18,6 +18,9 @@
     installs or updates the package for the current user. When the same <Version> is installed already, the new
     package gets the next revision (1.0.0.1, ...), because Windows does not reinstall an installed version.
 
+    -Setup also builds and signs artifacts\ConduitSetup.exe, the installer for the release page. It downloads and
+    installs the latest GitHub release, not the package built here. -Runtime all does this too.
+
 .EXAMPLE
     .\msix.ps1 -Publish -Install
     .\msix.ps1 -Runtime win-arm64 -Publish
@@ -29,6 +32,7 @@ param(
     [switch]$Publish,
     [switch]$Install,
     [switch]$NoBuild,
+    [switch]$Setup,
     [string]$Publisher = 'CN=Conduit self-signed'
 )
 
@@ -37,7 +41,8 @@ Set-StrictMode -Version Latest
 
 if ($Runtime -eq 'all') {
     if ($Install) { throw 'Choose one -Runtime to install.' }
-    foreach ($rid in 'win-x64', 'win-arm64') { & $PSCommandPath -Runtime $rid -Publish:$Publish -Publisher $Publisher }
+    & $PSCommandPath -Runtime win-x64 -Publish:$Publish -Publisher $Publisher
+    & $PSCommandPath -Runtime win-arm64 -Publish:$Publish -Publisher $Publisher -Setup
     return
 }
 
@@ -233,6 +238,18 @@ function Build-Package {
     Write-Host "  $cerFile (certificate to trust)" -ForegroundColor Green
 }
 
+function Build-Setup {
+    Write-Host "Building ConduitSetup.exe" -ForegroundColor Cyan
+    $output = Join-Path $artifacts "setup"
+    & dotnet build (Join-Path $root "src\Conduit.Setup\Conduit.Setup.csproj") -c Release -o $output -v quiet -nologo
+    if ($LASTEXITCODE -ne 0) { throw "dotnet build failed with exit code $LASTEXITCODE." }
+    $exe = Join-Path $artifacts "ConduitSetup.exe"
+    Copy-Item (Join-Path $output "ConduitSetup.exe") $exe -Force
+    Remove-Item $output -Recurse -Force
+    Invoke-Tool (Get-SdkTool "signtool.exe") @("sign", "/fd", "SHA256", "/sha1", (Get-SigningCertificate).Thumbprint, "/s", "My", $exe)
+    Write-Host "  $exe" -ForegroundColor Green
+}
+
 function Install-Package {
     if (-not (Test-Path $msix)) { throw "$msix was not found. Build it first (without -NoBuild)." }
 
@@ -250,6 +267,9 @@ function Install-Package {
     Write-Host 'Installed. Start "Conduit" from the Start menu.' -ForegroundColor Green
 }
 
-if (-not $NoBuild) { Build-Package }
+if (-not $NoBuild) {
+    Build-Package
+    if ($Setup) { Build-Setup }
+}
 if ($Install) { Install-Package }
 Write-Host 'Done.' -ForegroundColor Cyan

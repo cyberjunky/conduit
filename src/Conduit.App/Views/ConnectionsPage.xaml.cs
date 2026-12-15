@@ -26,7 +26,9 @@ public sealed partial class ConnectionsPage : Page
         Connections.Changed += Update;
         Connections.Profiles.CollectionChanged += OnProfilesChanged;
         OpenVpnSetup.StateChanged += OnSetupStateChanged;
+        App.Current.Updates.Changed += ShowUpdate;
         Update();
+        ShowUpdate();
         _ = CheckSetupAsync();
     }
 
@@ -35,7 +37,22 @@ public sealed partial class ConnectionsPage : Page
         Connections.Changed -= Update;
         Connections.Profiles.CollectionChanged -= OnProfilesChanged;
         OpenVpnSetup.StateChanged -= OnSetupStateChanged;
+        App.Current.Updates.Changed -= ShowUpdate;
     }
+
+    private void ShowUpdate()
+    {
+        var updates = App.Current.Updates;
+        if (updates.Available is { } version) UpdateInfo.Title = $"Conduit {version} is available";
+        UpdateInfo.IsOpen = updates.ShowMessage;
+    }
+
+    private void OnUpdateInfoClosed(InfoBar sender, InfoBarClosedEventArgs args)
+    {
+        if (args.Reason == InfoBarCloseReason.CloseButton) App.Current.Updates.Dismiss();
+    }
+
+    private async void OnShowUpdate(object sender, RoutedEventArgs e) => await App.Current.Updates.CheckAndShowAsync();
 
     private void OnSetupStateChanged() => _ = CheckSetupAsync();
 
