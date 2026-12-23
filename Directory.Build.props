@@ -11,7 +11,7 @@
     <Company>cyberjunky</Company>
     <Product>Conduit</Product>
     <Description>OpenVPN client for Windows 11</Description>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <!-- SHA-1 thumbprint of the release signing certificate. Setup and the updater accept nothing else. -->
     <SigningThumbprint Condition="'$(SigningThumbprint)' == ''">85A58E585888D6900BBDA2E5871D66848F2BD101</SigningThumbprint>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

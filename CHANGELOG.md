@@ -2,6 +2,12 @@
 
 All notable changes to Conduit are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-23
+
+### Fixed
+
+- The buttons of the window were higher than the title bar.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added
