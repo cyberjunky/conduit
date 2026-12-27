@@ -29,7 +29,7 @@ public static class Ui
             if (root is null || ct.IsCancellationRequested) return ContentDialogResult.None;
             dialog.XamlRoot = root;
             dialog.Style ??= Application.Current.Resources["DefaultContentDialogStyle"] as Style;
-            using var reg = ct.Register(() => window.DispatcherQueue.TryEnqueue(dialog.Hide));
+            using var reg = ct.Register(() => window.DispatcherQueue.TryEnqueue(() => dialog.Hide()));
             return await dialog.ShowAsync();
         }
         catch (Exception ex)
