@@ -45,6 +45,9 @@ Only the latest release receives security fixes. Please update before reporting.
 - **Updates**: the check asks GitHub for the latest release, only when you click it or switched on the daily check. The
   downloaded Setup is started only when its signature is intact and made with Conduit's release certificate. Setup runs
   as administrator, checks the package the same way, and adds that certificate to *Local Computer → Trusted People*.
+- **OpenVPN updates**: the same daily check, or the button in *Settings → OpenVPN*, runs `winget show` to look up the latest
+  version. Only when you choose *Update OpenVPN*, winget downloads the official installer, checks it against the hash in the
+  winget repository and starts it; Windows Installer asks for administrator rights itself.
 - **When Conduit exits, every connection it started is closed.** If `openvpn.exe` does not stop within 10 seconds
   it is ended (the Interactive Service gives the user that right) and the service undoes its network changes.
 

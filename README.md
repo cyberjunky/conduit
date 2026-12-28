@@ -56,7 +56,9 @@ For scripts, `ConduitSetup.exe /quiet` installs or updates without a window. Tru
 
 **OpenVPN itself.** If OpenVPN is not installed yet, Conduit shows **Install OpenVPN** on the *Connections* page (and offers it when you connect). That runs [winget](https://learn.microsoft.com/windows/package-manager/winget/) to install the official OpenVPN from openvpn.net, checked against the hash in the winget repository, with one UAC prompt. Only what Conduit uses is installed: `openvpn.exe`, the Interactive Service and the drivers; the classic OpenVPN GUI, the auto-start service, documentation and samples are left out. Without winget, install OpenVPN from [openvpn.net](https://openvpn.net/community-downloads/); the *OpenVPN GUI* component is not needed.
 
-**Updating:** use *Settings → Updates → Check for updates*, or open Setup again. With *Check for updates every day* (off by default) Conduit tells you about a new version. It never installs anything by itself. Setup closes Conduit, and its connections, before it installs; profiles, settings and history are kept.
+**Updating OpenVPN:** *Settings → OpenVPN → Check for updates* asks winget for the latest version, and **Update OpenVPN** installs it with one UAC prompt. The parts of OpenVPN that are installed stay the same. All VPN connections are closed during the update.
+
+**Updating Conduit:** use *Settings → Updates → Check for updates*, or open Setup again. With *Check for updates every day* (off by default) Conduit tells you about new versions of itself and of OpenVPN. It never installs anything by itself. Setup closes Conduit, and its connections, before it installs; profiles, settings and history are kept.
 
 ## Usage
 
@@ -84,7 +86,7 @@ Closing the window keeps Conduit in the notification area (switch this off in *S
 - **Saved passwords** only when you tick *Remember*, in Windows Credential Manager (your account, this computer). A saved password that is refused is deleted. One-time codes and challenge responses are never saved.
 - **Import** copies a profile and the key files it names into its own folder. Paths that leave that folder (`..`, absolute paths) are not followed. Deleting a profile moves it to the Recycle Bin.
 - Sign-in links from the server are opened only if they are `http` or `https`.
-- **Updates** come from this repository's GitHub releases. Setup is started, and a package installed, only when it is signed with Conduit's release certificate. The check sends nothing about your computer.
+- **Updates** come from this repository's GitHub releases. Setup is started, and a package installed, only when it is signed with Conduit's release certificate. The check sends nothing about your computer. OpenVPN updates come from openvpn.net through winget, which checks them against the hash in its repository.
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 

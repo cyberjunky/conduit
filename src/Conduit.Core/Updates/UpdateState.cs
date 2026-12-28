@@ -16,6 +16,12 @@ public sealed class UpdateState
     /// <summary>The release that a notification was shown for.</summary>
     public string? Notified { get; set; }
 
+    // The same for OpenVPN, with the versions of its installer (see OpenVpnVersions).
+    public string? OpenVpnLatest { get; set; }
+    public DateTime? OpenVpnLastCheck { get; set; }
+    public string? OpenVpnDismissed { get; set; }
+    public string? OpenVpnNotified { get; set; }
+
     private static string FileIn(string folder) => Path.Combine(folder, "updates.json");
 
     public static UpdateState Load(string folder)

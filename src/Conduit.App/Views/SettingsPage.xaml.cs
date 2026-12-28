@@ -28,7 +28,13 @@ public sealed partial class SettingsPage : Page
         VersionText.Text = $"Version {Updater.Current}";
         _loading = false;
 
+        await ShowEngineAsync();
+    }
+
+    private async Task ShowEngineAsync()
+    {
         var install = OpenVpnInstall.Detect();
+        ShowEngineUpdate(install.IsInstalled);
         SetState(EngineGlyph, install.IsInstalled);
         EngineTitle.Text = install.IsInstalled ? $"OpenVPN {install.Version}" : "OpenVPN is not installed";
         EngineText.Text = install.IsInstalled ? install.ExePath : "Use Install OpenVPN on the Connections page, or install OpenVPN 2.6 or later from openvpn.net.";
@@ -42,6 +48,46 @@ public sealed partial class SettingsPage : Page
             ServiceStatus.NotInstalled => "not installed",
             _ => "stopped",
         };
+    }
+
+    /// <summary>One button: it looks for a new version, and installs it once there is one.</summary>
+    private void ShowEngineUpdate(bool installed)
+    {
+#if DEBUG
+        installed |= Demo.Folder is not null;
+#endif
+        var updates = App.Current.Updates.OpenVpn;
+        var update = updates.Available;
+        EngineUpdate.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        EngineUpdateBusy.IsActive = OpenVpnSetup.IsRunning;
+        EngineUpdateButton.IsEnabled = !OpenVpnSetup.IsRunning;
+        EngineUpdateButton.Content = update is null ? "Check for updates" : "Update OpenVPN";
+        EngineUpdateText.Text = OpenVpnSetup.IsRunning ? "Updating OpenVPN…"
+            : update is { } u ? $"OpenVPN {u.To} is available"
+            : updates.LastCheck is { } last ? $"Last check: {last:g}" : "Not checked yet";
+    }
+
+    private async void OnEngineUpdate(object sender, RoutedEventArgs e)
+    {
+        var updates = App.Current.Updates.OpenVpn;
+        if (updates.Available is not null)
+        {
+            void Show() => ShowEngineUpdate(true);
+            OpenVpnSetup.StateChanged += Show;
+            try { await updates.UpdateAsync(); }
+            finally { OpenVpnSetup.StateChanged -= Show; }
+            await ShowEngineAsync();
+            return;
+        }
+
+        EngineUpdateButton.IsEnabled = false;
+        EngineUpdateBusy.IsActive = true;
+        string? error = await updates.CheckAsync();
+        ShowEngineUpdate(true);
+        if (error is not null) await Ui.MessageAsync("The latest OpenVPN version could not be looked up", error);
+        else if (OpenVpnUpdates.Installed is null)
+            await Ui.MessageAsync("Conduit cannot compare the versions", "Your OpenVPN is not in the Windows list of installed apps. See openvpn.net for the latest version.");
+        else if (updates.Available is null) EngineUpdateText.Text = "You have the latest version";
     }
 
     private static void SetState(FontIcon icon, bool ok)

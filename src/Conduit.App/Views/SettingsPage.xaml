@@ -32,19 +32,25 @@
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <FontIcon x:Name="EngineGlyph" FontSize="20" VerticalAlignment="Top" Margin="0,2,0,0" />
             <StackPanel Grid.Column="1" Spacing="2">
               <TextBlock x:Name="EngineTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
               <TextBlock x:Name="EngineText" Style="{StaticResource SecondaryTextStyle}" IsTextSelectionEnabled="True" />
             </StackPanel>
-            <FontIcon x:Name="ServiceGlyph" Grid.Row="1" FontSize="20" VerticalAlignment="Top" Margin="0,2,0,0" />
-            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+            <StackPanel x:Name="EngineUpdate" Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="12" Visibility="Collapsed">
+              <Button x:Name="EngineUpdateButton" Click="OnEngineUpdate" />
+              <TextBlock x:Name="EngineUpdateText" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center" />
+              <ProgressRing x:Name="EngineUpdateBusy" IsActive="False" Width="20" Height="20" />
+            </StackPanel>
+            <FontIcon x:Name="ServiceGlyph" Grid.Row="2" FontSize="20" VerticalAlignment="Top" Margin="0,2,0,0" />
+            <StackPanel Grid.Row="2" Grid.Column="1" Spacing="2">
               <TextBlock x:Name="ServiceTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
               <TextBlock Style="{StaticResource SecondaryTextStyle}"
                          Text="Runs openvpn.exe for you and sets up routes and DNS, so Conduit never needs administrator rights." />
             </StackPanel>
-            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="16">
+            <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Spacing="16">
               <HyperlinkButton Content="Profiles folder" Click="OnOpenConfigFolder" Padding="0" />
               <HyperlinkButton Content="Logs folder" Click="OnOpenLogFolder" Padding="0" />
             </StackPanel>
@@ -69,7 +75,7 @@
           <StackPanel Spacing="12">
             <ToggleSwitch x:Name="UpdatesSwitch" Header="Check for updates every day" Toggled="OnSettingChanged" />
             <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="0,-6,0,0"
-                       Text="Asks GitHub for the latest version while Conduit runs, and tells you when there is one. Nothing is installed without asking." />
+                       Text="Asks GitHub for the latest Conduit and Windows Package Manager (winget) for the latest OpenVPN while Conduit runs, and tells you when there is one. Nothing is installed without asking." />
             <StackPanel Orientation="Horizontal" Spacing="12">
               <Button x:Name="CheckUpdatesButton" Content="Check for updates" Click="OnCheckUpdates" />
               <TextBlock x:Name="UpdatesText" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center" />

@@ -27,8 +27,10 @@ public sealed partial class ConnectionsPage : Page
         Connections.Profiles.CollectionChanged += OnProfilesChanged;
         OpenVpnSetup.StateChanged += OnSetupStateChanged;
         App.Current.Updates.Changed += ShowUpdate;
+        App.Current.Updates.OpenVpn.Changed += ShowOpenVpnUpdate;
         Update();
         ShowUpdate();
+        ShowOpenVpnUpdate();
         _ = CheckSetupAsync();
     }
 
@@ -38,6 +40,7 @@ public sealed partial class ConnectionsPage : Page
         Connections.Profiles.CollectionChanged -= OnProfilesChanged;
         OpenVpnSetup.StateChanged -= OnSetupStateChanged;
         App.Current.Updates.Changed -= ShowUpdate;
+        App.Current.Updates.OpenVpn.Changed -= ShowOpenVpnUpdate;
     }
 
     private void ShowUpdate()
@@ -54,7 +57,30 @@ public sealed partial class ConnectionsPage : Page
 
     private async void OnShowUpdate(object sender, RoutedEventArgs e) => await App.Current.Updates.CheckAndShowAsync();
 
-    private void OnSetupStateChanged() => _ = CheckSetupAsync();
+    private void ShowOpenVpnUpdate()
+    {
+        var updates = App.Current.Updates.OpenVpn;
+        bool show = updates.ShowMessage;
+        if (show && updates.Available is { } update)
+        {
+            OpenVpnUpdateInfo.Title = $"OpenVPN {update.To} is available";
+            OpenVpnUpdateInfo.Message = $"You have {update.From}.";
+        }
+        OpenVpnUpdateInfo.IsOpen = show;
+    }
+
+    private void OnOpenVpnUpdateInfoClosed(InfoBar sender, InfoBarClosedEventArgs args)
+    {
+        if (args.Reason == InfoBarCloseReason.CloseButton) App.Current.Updates.OpenVpn.Dismiss();
+    }
+
+    private async void OnUpdateOpenVpn(object sender, RoutedEventArgs e) => await App.Current.Updates.OpenVpn.UpdateAsync();
+
+    private void OnSetupStateChanged()
+    {
+        ShowOpenVpnUpdate();
+        _ = CheckSetupAsync();
+    }
 
     private async void OnInstallOpenVpn(object sender, RoutedEventArgs e)
     {
@@ -83,7 +109,7 @@ public sealed partial class ConnectionsPage : Page
         if (installing)
         {
             SetupInfo.Severity = InfoBarSeverity.Informational;
-            SetupInfo.Title = "Installing OpenVPN…";
+            SetupInfo.Title = OpenVpnSetup.IsUpdating ? "Updating OpenVPN…" : "Installing OpenVPN…";
             SetupInfo.Message = "Accept the Windows prompt for administrator rights. This takes about a minute.";
         }
         else if (!install.IsInstalled)

@@ -30,6 +30,12 @@
           </InfoBar.ActionButton>
         </InfoBar>
 
+        <InfoBar x:Name="OpenVpnUpdateInfo" Margin="0,16,0,0" IsOpen="False" Closed="OnOpenVpnUpdateInfoClosed">
+          <InfoBar.ActionButton>
+            <Button Content="Update OpenVPN" Click="OnUpdateOpenVpn" />
+          </InfoBar.ActionButton>
+        </InfoBar>
+
         <InfoBar x:Name="SetupInfo" Margin="0,16,0,0" IsClosable="False" Severity="Warning">
           <InfoBar.ActionButton>
             <Button x:Name="InstallButton" Content="Install OpenVPN" Style="{StaticResource AccentButtonStyle}"

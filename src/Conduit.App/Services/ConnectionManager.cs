@@ -147,9 +147,22 @@ public sealed class ConnectionManager : IConnectionUi
         return false;
     }
 
+    /// <summary>Closes all connections and updates OpenVPN. Returns what went wrong, or null.</summary>
+    public async Task<string?> UpdateOpenVpnAsync(Version version)
+    {
+        string? error = await OpenVpnSetup.UpdateAsync(version, DisconnectAllAsync);
+        Rescan();
+        return error;
+    }
+
     /// <summary>OpenVPN and its Interactive Service must be there; say what is missing instead of failing later.</summary>
     private async Task<bool> CheckReadyAsync()
     {
+        if (OpenVpnSetup.IsUpdating)
+        {
+            await Ui.MessageAsync("OpenVPN is being updated", "Connect again when the update has finished.");
+            return false;
+        }
         Install = OpenVpnInstall.Detect();
         if (!Install.IsInstalled)
         {

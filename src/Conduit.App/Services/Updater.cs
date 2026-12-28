@@ -27,6 +27,7 @@ public sealed class Updater
         _app = app;
         _folder = AppStorage.Directory;
         _state = UpdateState.Load(_folder);
+        OpenVpn = new OpenVpnUpdates(app, _state, _folder);
         _timer = DispatcherQueue.GetForCurrentThread().CreateTimer();
         _timer.Interval = TimeSpan.FromSeconds(10);   // not while the app is still starting
         _timer.Tick += async (timer, _) =>
@@ -36,6 +37,9 @@ public sealed class Updater
         };
         _timer.Start();
     }
+
+    /// <summary>The same for OpenVPN.</summary>
+    public OpenVpnUpdates OpenVpn { get; }
 
     /// <summary>The version of this app, in three parts as in the releases.</summary>
     public static Version Current { get; } = Version.Parse(
@@ -58,10 +62,16 @@ public sealed class Updater
         Changed?.Invoke();
     }
 
-    /// <summary>The daily check, only when the user switched it on. Problems are not reported: the next hour tries again.</summary>
+    /// <summary>The daily checks, only when the user switched them on. Problems are not reported: the next hour tries again.</summary>
     public async Task CheckIfDueAsync()
     {
         if (!_app.Connections.Settings.CheckForUpdates) return;
+        await CheckConduitIfDueAsync();
+        await OpenVpn.CheckIfDueAsync(CheckEvery);
+    }
+
+    private async Task CheckConduitIfDueAsync()
+    {
         if (LastCheck is { } last && DateTime.Now - last < CheckEvery && last <= DateTime.Now) return;
         try { await CheckAsync(); }
         catch (Exception) { return; }

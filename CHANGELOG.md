@@ -2,6 +2,12 @@
 
 All notable changes to Conduit are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Conduit finds newer versions of OpenVPN: with *Settings → OpenVPN → Check for updates*, and daily when *Check for updates every day* is on (off by default). *Update OpenVPN* installs it, with the parts of OpenVPN you already have. Nothing is installed without asking.
+
 ## [1.1.2] - 2026-12-27
 
 ### Fixed
